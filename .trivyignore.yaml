@@ -1,0 +1,6 @@
+misconfigurations:
+  # The development container runs as root so it can write to the bind mount.
+  # It is never deployed.
+  - id: DS-0002
+    paths:
+      - Dockerfile.dev

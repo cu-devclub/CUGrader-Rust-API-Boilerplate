@@ -1,0 +1,21 @@
+# Keep the toolchain in step with rust-toolchain.toml.
+FROM rust:1.99.1-trixie
+
+WORKDIR /app
+
+# watchexec restarts the server on changes (the counterpart of Air).
+RUN rustup component add rustfmt clippy \
+    && cargo install --locked watchexec-cli@2.10.0
+
+COPY . .
+# Build once so that the first start is quick.
+RUN cargo build --locked
+
+EXPOSE 8080
+
+# Polling, because Docker bind mounts from Windows and macOS hosts do not
+# reliably deliver file change events.
+CMD ["watchexec", "--restart", "--poll", "1s", "--stop-signal", "SIGINT", \
+     "--watch", "src", "--watch", "api", "--watch", "db", \
+     "--watch", "build.rs", "--watch", "Cargo.toml", \
+     "--", "cargo", "run"]

@@ -1,0 +1,155 @@
+openapi: 3.0.3
+info:
+  title: Rust axum REST API Boilerplate
+  description: Generic Hexagonal REST API Boilerplate in Rust.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      description: Always returns 200 OK if the process is alive.
+      responses:
+        '200':
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: alive
+
+  /readyz:
+    get:
+      summary: Readiness probe
+      description: Returns 200 if dependencies are healthy.
+      responses:
+        '200':
+          description: Service is ready
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ready
+                  database:
+                    type: string
+                    example: up
+        '503':
+          description: Service is not ready
+
+  /v1/hello:
+    get:
+      summary: Hello World
+      operationId: hello
+      parameters:
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            default: World
+      responses:
+        '200':
+          description: Greeting
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Hello, World!
+
+  /v1/examples:
+    post:
+      summary: Create an example item
+      operationId: createExample
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateExampleRequest'
+      responses:
+        '201':
+          description: Example created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExampleResponse'
+        '400':
+          description: Invalid request payload
+        '500':
+          description: Internal server error
+
+    get:
+      summary: List all example items
+      operationId: listExamples
+      responses:
+        '200':
+          description: List of example items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExampleResponse'
+
+  /v1/examples/{id}:
+    get:
+      summary: Get example by ID
+      operationId: getExample
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Example item details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExampleResponse'
+        '404':
+          description: Example not found
+
+components:
+  schemas:
+    CreateExampleRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          example: Sample Item
+        description:
+          type: string
+          example: This is a boilerplate sample item.
+
+    ExampleResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time

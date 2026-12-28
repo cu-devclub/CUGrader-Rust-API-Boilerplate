@@ -1,0 +1,42 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: cugrader-api
+    ports:
+      - "${API_PORT:-8080}:8080"
+    environment:
+      - PORT=8080
+      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/cugrader?sslmode=disable
+      - EXTERNAL_SERVICE_URL=http://runner-service:8081
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      # Linux build output stays out of the source mount.
+      - target:/app/target
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: cugrader-postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=cugrader
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pgdata:
+  target:

@@ -1,0 +1,12 @@
+.git
+.github
+target
+bin
+.env
+*.local.env
+.vscode
+.idea
+.pre-commit-trivy-cache
+compose.yaml
+Dockerfile
+Dockerfile.dev

@@ -1,0 +1,3 @@
+# Keep in step with the `rust:` base image tag in Dockerfile and Dockerfile.dev.
+[toolchain]
+channel = "1.99.1"
